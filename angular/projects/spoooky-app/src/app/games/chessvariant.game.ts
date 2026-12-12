@@ -1,7 +1,7 @@
 import { Spoooky, SpooookyGame } from 'spoooky-core';
 import { CHESS_BLUEPRINT } from './blueprints/chess.blueprint';
 
-// Brettspezifische Bauern: verbatim aus game.js:53–171 / 174–295 (nur Texturpfad -> assets/chess/).
+// Brettspezifische Bauern: verbatim aus game.js:52–171 / 173–295 (nur Texturpfad -> assets/chess/).
 const white_pawn = {
 
     entityType : "White Pawn",
