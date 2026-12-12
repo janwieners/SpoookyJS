@@ -154,3 +154,37 @@ describe('Board – Dame (Brettmuster + Highlights)', () => {
     expect(el.querySelectorAll('.cell .move-marker').length).toBeGreaterThan(0);
   });
 });
+
+describe('Board – nicht-quadratisches Brett (5×6)', () => {
+  beforeEach(() => {
+    setWorkerMode('sync');
+    setSeed(42);
+    try { localStorage.clear(); } catch { /* ignore */ }
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true,
+      json: async () => ({ bestAgentEnsemble: [], learnModule: { rewards: {}, gameStates: {} } }),
+    })));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    try { localStorage.clear(); } catch { /* ignore */ }
+  });
+
+  it('setzt --cols und --rows und rechnet Klicks bei 5 Spalten korrekt um', async () => {
+    await TestBed.configureTestingModule({ imports: [Board] }).compileComponents();
+    const engine = TestBed.inject(GameEngineService);
+    await engine.selectGame('chessvariant');
+    const fixture = TestBed.createComponent(Board);
+    await fixture.whenStable();
+    const comp = fixture.componentInstance as any;
+    expect(comp.columns()).toBe(5);
+    expect(comp.rows()).toBe(6);
+    expect(fixture.nativeElement.querySelectorAll('.cell').length).toBe(30);
+    const boardEl = fixture.nativeElement.querySelector('.board') as HTMLElement;
+    expect(boardEl.style.getPropertyValue('--cols').trim()).toBe('5');
+    expect(boardEl.style.getPropertyValue('--rows').trim()).toBe('6');
+    const spy = vi.spyOn(engine, 'cellClicked');
+    comp.onCellClick(7); // Index 7 bei 5 Spalten => (2,1)
+    expect(spy).toHaveBeenCalledWith(2, 1);
+  });
+});
