@@ -15,6 +15,8 @@ export class Board {
   readonly aiThinking = this.engine.aiThinking;
   /** Spaltenzahl kommt von der Engine (3 bei TicTacToe, 9/15 bei Gomoku). */
   readonly columns = this.engine.columns;
+  /** Zeilenzahl kommt von der Engine (für nicht-quadratische Bretter wie die Schachvariante 5×6). */
+  readonly rows = this.engine.rows;
 
   /** Lookup flat index -> evaluation cell; empty unless the overlay is enabled and an evaluation exists. */
   readonly evalByIndex = computed<Map<number, EvalCell>>(() => {

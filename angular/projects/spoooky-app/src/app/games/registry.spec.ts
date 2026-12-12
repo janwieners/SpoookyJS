@@ -33,6 +33,14 @@ describe('game registry', () => {
     }
   });
 
+  it('enthält die Schachvariante 5×6', () => {
+    const cv = GAMES.find((g) => g.id === 'chessvariant');
+    expect(cv).toBeTruthy();
+    expect(cv!.columns).toBe(5);
+    expect(cv!.rows).toBe(6);
+    expect(cv!.name).toBe('Schachvariante 5×6');
+  });
+
   it('gameById liefert den Eintrag, sonst den Default', () => {
     expect(gameById('gomoku9x9').id).toBe('gomoku9x9');
     expect(gameById('does-not-exist').id).toBe(DEFAULT_GAME_ID);

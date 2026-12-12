@@ -7,7 +7,9 @@
   // Brettgröße skaliert mit der Spaltenzahl (größere Bretter -> kleinere Zellen), gedeckelt
   // und auf die Viewport-Breite begrenzt, damit 15×15 spielbar bleibt und am Telefon nicht überläuft.
   width: min(92vw, clamp(240px, calc(var(--cols, 3) * 40px), 560px));
-  aspect-ratio: 1 / 1;
+  // Seitenverhältnis aus Spalten/Zeilen, damit Zellen auch bei nicht-quadratischen Brettern (5×6) quadratisch bleiben.
+  // Quadratische Bretter: --cols == --rows => 1/1 (unverändert).
+  aspect-ratio: var(--cols, 3) / var(--rows, 3);
   .cell {
     min-width: 0; min-height: 0; padding: 0;
     background: var(--surface, #fff); border: 1px solid var(--border, #ccc);

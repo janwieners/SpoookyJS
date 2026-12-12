@@ -1,4 +1,4 @@
-<div class="board" [class.thinking]="aiThinking()" [style.--cols]="columns()">
+<div class="board" [class.thinking]="aiThinking()" [style.--cols]="columns()" [style.--rows]="rows()">
   @for (cell of cells(); track $index) {
     <button class="cell" type="button" (click)="onCellClick($index)"
             [class.sq-dark]="squareClass($index) === 'sq-dark'"
