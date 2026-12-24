@@ -252,7 +252,17 @@ export class GameEngineService {
     const grid = game.getGrid();
     const cells = Array.isArray(grid) ? grid.flat() : [];
     // Bild (Entity-INSTANZ-id -> view), Brettquadrat-Klasse und Highlight-Klasse je Zelle via Facade.
-    this.board.set(cells.map((cell: any) => game.cellView(cell)));
+    // Platzierungsziele tragen engine-seitig cellClass "move_place". Nur Zwei-Phasen-Spiele (Amazonen:
+    // eingeschränkte Pfeilziele) sollen sie als Ziel hervorheben; bei reinen Lege-Spielen (TicTacToe/Gomoku)
+    // wäre jedes freie Feld markiert — dort verwerfen wir die Markierung. move_place -> move_standard (=.target).
+    const highlightPlace = this.active.movesThenPlaces === true;
+    this.board.set(cells.map((cell: any) => {
+      const view = game.cellView(cell);
+      if (view.cellClass === 'move_place') {
+        view.cellClass = highlightPlace ? 'move_standard' : '';
+      }
+      return view;
+    }));
     this.currentPlayerType.set(game.getCurrentPlayerType());
     this.gameState.set(game.getState());
     const msgs = (Spoooky as any)?.GameProcess?.messages;

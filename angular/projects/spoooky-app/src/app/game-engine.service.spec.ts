@@ -537,10 +537,20 @@ describe('GameEngineService – Amazonen Phasen-Hinweis', () => {
     expect(svc.statusText()).toBe('Amazone gezogen — jetzt Pfeil schießen.');
   });
 
-  it('zeigt den Hinweis NICHT bei TicTacToe (reines PLACING-Spiel)', async () => {
+  it('hebt in der Pfeil-Phase die erreichbaren Felder als Ziel hervor', async () => {
+    const svc = TestBed.inject(GameEngineService);
+    await svc.selectGame('amazons');
+    svc.cellClicked(0, 6); // weiße Amazone wählen
+    svc.cellClicked(0, 5); // ziehen -> PLACING (Pfeilziele = move_place -> move_standard)
+    const targets = svc.board().filter((c) => c.cellClass === 'move_standard').length;
+    expect(targets).toBeGreaterThan(0);
+  });
+
+  it('markiert bei TicTacToe keine Lege-Felder als Ziel', async () => {
     const svc = TestBed.inject(GameEngineService);
     await svc.selectGame('tictactoe');
-    svc.cellClicked(0, 0);
+    svc.cellClicked(0, 0); // platzieren -> freie Felder sind move_place, dürfen NICHT leuchten
     expect(svc.statusText()).not.toBe('Amazone gezogen — jetzt Pfeil schießen.');
+    expect(svc.board().every((c) => c.cellClass !== 'move_standard')).toBe(true);
   });
 });
