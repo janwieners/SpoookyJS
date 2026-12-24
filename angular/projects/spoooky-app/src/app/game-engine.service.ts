@@ -272,6 +272,12 @@ export class GameEngineService {
 
   private refreshStatus(): void {
     if (this.gameState() === 'END') { this.statusText.set('Spiel beendet.'); return; }
-    this.statusText.set(this.currentPlayerType() === 'ARTIFICIAL' ? 'KI denkt …' : 'Du bist am Zug.');
+    if (this.currentPlayerType() === 'ARTIFICIAL') { this.statusText.set('KI denkt …'); return; }
+    // Zweiteiliger Zug (Amazonen): nach dem Ziehen ist die Engine im PLACING-Modus → Pfeil schießen.
+    if (this.active.movesThenPlaces && this.game?.getGameMode() === 'PLACING') {
+      this.statusText.set('Amazone gezogen — jetzt Pfeil schießen.');
+      return;
+    }
+    this.statusText.set('Du bist am Zug.');
   }
 }

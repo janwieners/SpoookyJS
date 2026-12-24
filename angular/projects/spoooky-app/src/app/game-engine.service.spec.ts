@@ -6,6 +6,7 @@ import { setWorkerMode, setAiErrorHandler, setGenerateTree, setAiConfig, setAiDe
 import { DEFAULT_AI_CONFIG } from './ai-config';
 import { setMemoryEnabled, isMemoryEnabled, hasStoredMemory, resetMemory, setActiveMemory, onMemorySaved } from './agent-memory';
 import { GameEngineService } from './game-engine.service';
+import { createAmazons } from './games/amazons.game';
 
 const occupied = (board: any[]): number[] => board.map((c) => (c?.image ? 1 : 0));
 
@@ -500,5 +501,46 @@ describe('GameEngineService: Zellmodell + Highlights (SP4b)', () => {
     const classes = svc.board().map((c) => c.cellClass);
     expect(classes).toContain('clickedEntity');
     expect(classes.some((c) => c === 'move_standard' || c === 'move_goal')).toBe(true);
+  });
+});
+
+describe('Facade.getGameMode', () => {
+  beforeEach(() => { setWorkerMode('sync'); });
+  it('liefert den aktuellen Spielmodus (MOVING frisch nach createAmazons)', () => {
+    expect(createAmazons().getGameMode()).toBe('MOVING');
+  });
+});
+
+describe('GameEngineService – Amazonen Phasen-Hinweis', () => {
+  beforeEach(() => {
+    setWorkerMode('sync');
+    setSeed(42);
+    try { localStorage.clear(); } catch { /* ignore */ }
+    resetMemory(); setActiveMemory(null); setMemoryEnabled(false);
+    vi.stubGlobal('fetch', vi.fn(async () => ({
+      ok: true, json: async () => ({ bestAgentEnsemble: [], learnModule: { rewards: {}, gameStates: {} } }),
+    })));
+  });
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    try { localStorage.clear(); } catch { /* ignore */ }
+    resetMemory(); setActiveMemory(null); setMemoryEnabled(false);
+  });
+
+  it('zeigt nach einem Amazonen-Zug den Pfeil-Phasen-Hinweis', async () => {
+    const svc = TestBed.inject(GameEngineService);
+    await svc.selectGame('amazons');
+    expect(svc.statusText()).toBe('Du bist am Zug.');
+    svc.cellClicked(0, 6); // weiße Amazone wählen
+    svc.cellClicked(0, 5); // nach Norden ziehen -> PLACING
+    expect(svc.currentPlayerType()).toBe('HUMAN');
+    expect(svc.statusText()).toBe('Amazone gezogen — jetzt Pfeil schießen.');
+  });
+
+  it('zeigt den Hinweis NICHT bei TicTacToe (reines PLACING-Spiel)', async () => {
+    const svc = TestBed.inject(GameEngineService);
+    await svc.selectGame('tictactoe');
+    svc.cellClicked(0, 0);
+    expect(svc.statusText()).not.toBe('Amazone gezogen — jetzt Pfeil schießen.');
   });
 });
