@@ -26,11 +26,12 @@ export function createAmazons(): SpooookyGame {
     black, white, black, white, black, white, black, white, black, white,
   ]);
 
-  // Blueprints: Damen beweglich, Pfeile platzierbar (je dem eigenen Spieler).
+  // Bewegliche Amazonen (werden aufgestellt).
   const black_queen = game.addBlueprint(player2, AMAZONS_BLUEPRINT.entities.black_queen),
-    white_queen = game.addBlueprint(player1, AMAZONS_BLUEPRINT.entities.white_queen),
-    white_arrow = game.addBlueprint(player1, AMAZONS_BLUEPRINT.entities.white_arrow),
-    black_arrow = game.addBlueprint(player2, AMAZONS_BLUEPRINT.entities.black_arrow);
+    white_queen = game.addBlueprint(player1, AMAZONS_BLUEPRINT.entities.white_queen);
+  // Platzierbare Pfeile je Spieler registrieren (nicht aufgestellt — werden beim Schießen platziert).
+  game.addBlueprint(player1, AMAZONS_BLUEPRINT.entities.white_arrow);
+  game.addBlueprint(player2, AMAZONS_BLUEPRINT.entities.black_arrow);
 
   // Aufstellung (game.js:61–72): je 4 Amazonen.
   game.addEntitiesToGameBoard([
@@ -45,9 +46,6 @@ export function createAmazons(): SpooookyGame {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, white_queen, 0, 0, white_queen, 0, 0, 0,
   ]);
-
-  // Pfeil-Blueprints referenzieren, damit sie Teil des Spiels sind (werden beim Schießen platziert).
-  void white_arrow; void black_arrow;
 
   game.setPlayer(player1);
 
@@ -66,7 +64,7 @@ export function createAmazons(): SpooookyGame {
     consequences: [{
       jobName: 'Stop the Game', jobFunction: 'Stop Game',
     }, {
-      jobName: 'Output winning message', jobFunction: 'Print Game Process', jobArguments: 'Spieler 1 gewinnt das Spiel!',
+      jobName: 'Output winning message', jobFunction: 'Print Game Process', jobArguments: 'Player 1 wins the Game!',
     }, {
       jobName: 'Set the Winner of the Game', jobFunction: 'Set Winner', jobArguments: player1.getID(),
     }],
@@ -87,7 +85,7 @@ export function createAmazons(): SpooookyGame {
     consequences: [{
       jobName: 'Stop the Game', jobFunction: 'Stop Game',
     }, {
-      jobName: 'Output winning message', jobFunction: 'Print Game Process', jobArguments: 'Spieler 2 gewinnt das Spiel!',
+      jobName: 'Output winning message', jobFunction: 'Print Game Process', jobArguments: 'Player 2 wins the Game!',
     }, {
       jobName: 'Set the Winner of the Game', jobFunction: 'Set Winner', jobArguments: player2.getID(),
     }],

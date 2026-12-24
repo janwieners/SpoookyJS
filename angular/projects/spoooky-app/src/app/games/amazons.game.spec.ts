@@ -26,13 +26,19 @@ describe('createAmazons', () => {
     expect(g.getCurrentPlayerType()).toBe('HUMAN');
   });
 
-  it('stellt 8 Amazonen auf (4 je Spieler) an den erwarteten Feldern', () => {
+  it('stellt 8 Amazonen auf (4 je Spieler) an den erwarteten Feldern, farbrichtig', () => {
     const g: any = createAmazons();
     const grid = g.getGrid();
-    const occupied = (x: number, y: number) => grid[y][x].contains?.length === 1;
-    // Schwarz oben, Weiß unten
-    for (const [x, y] of [[3, 0], [6, 0], [0, 3], [9, 3], [0, 6], [9, 6], [3, 9], [6, 9]] as const) {
-      expect(occupied(x, y)).toBe(true);
+    // typeID: White Queen = "AA", Black Queen = "BA".
+    const typeAt = (x: number, y: number) =>
+      grid[y][x].contains?.length === 1 ? grid[y][x].contains[0].typeID : null;
+    // Schwarz oben
+    for (const [x, y] of [[3, 0], [6, 0], [0, 3], [9, 3]] as const) {
+      expect(typeAt(x, y)).toBe('BA');
+    }
+    // Weiß unten
+    for (const [x, y] of [[0, 6], [9, 6], [3, 9], [6, 9]] as const) {
+      expect(typeAt(x, y)).toBe('AA');
     }
     let n = 0;
     for (const row of grid) { for (const c of row) { if (c.contains?.length) { n++; } } }
