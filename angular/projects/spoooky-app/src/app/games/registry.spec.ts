@@ -41,6 +41,21 @@ describe('game registry', () => {
     expect(cv!.name).toBe('Schachvariante 5×6');
   });
 
+  it('enthält Amazonen 10×10 mit movesThenPlaces-Flag', () => {
+    const a = GAMES.find((g) => g.id === 'amazons');
+    expect(a).toBeTruthy();
+    expect(a!.columns).toBe(10);
+    expect(a!.rows).toBe(10);
+    expect(a!.name).toBe('Amazonen 10×10');
+    expect(a!.movesThenPlaces).toBe(true);
+  });
+
+  it('reine PLACING-/Zug-Spiele setzen movesThenPlaces nicht', () => {
+    for (const id of ['tictactoe', 'gomoku9x9', 'checkers', 'chess']) {
+      expect(GAMES.find((g) => g.id === id)!.movesThenPlaces).toBeFalsy();
+    }
+  });
+
   it('gameById liefert den Eintrag, sonst den Default', () => {
     expect(gameById('gomoku9x9').id).toBe('gomoku9x9');
     expect(gameById('does-not-exist').id).toBe(DEFAULT_GAME_ID);

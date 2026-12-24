@@ -4,6 +4,7 @@ import { createGomoku9x9, createGomoku15x15 } from './gomoku.game';
 import { createCheckers } from './checkers.game';
 import { createChess } from './chess.game';
 import { createChessVariant } from './chessvariant.game';
+import { createAmazons } from './amazons.game';
 
 /** Ziel der Agentenerinnerung eines Spiels. key = Engine-Cache-Key (immer agentmemory_1.json);
  *  storageId = pro Spiel genamespaceter localStorage-Teil; asset = Fetch-URL des mitgelieferten Assets. */
@@ -11,6 +12,8 @@ export interface MemoryTarget { id: string; storageId: string; key: string; asse
 
 export interface GameDescriptor {
   id: string; name: string; factory: () => SpooookyGame; columns: number; rows: number; memory?: MemoryTarget;
+  /** true, wenn ein Zug zweiteilig ist (ziehen, dann platzieren — z. B. Amazonen: Pfeil schießen). */
+  movesThenPlaces?: boolean;
 }
 
 const mem = (gameId: string): MemoryTarget => ({
@@ -24,6 +27,7 @@ export const GAMES: GameDescriptor[] = [
   { id: 'checkers', name: 'Dame', factory: createCheckers, columns: 8, rows: 8, memory: mem('checkers') },
   { id: 'chess', name: 'Schach', factory: createChess, columns: 8, rows: 8, memory: mem('chess') },
   { id: 'chessvariant', name: 'Schachvariante 5×6', factory: createChessVariant, columns: 5, rows: 6, memory: mem('chessvariant') },
+  { id: 'amazons', name: 'Amazonen 10×10', factory: createAmazons, columns: 10, rows: 10, memory: mem('amazons'), movesThenPlaces: true },
 ];
 
 export const DEFAULT_GAME_ID = 'tictactoe';

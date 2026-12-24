@@ -15,6 +15,8 @@ export class SpooookyGame {
   getColumns(): number { return this.raw.gameWorld.getColumns(); }
   getState(): string { return this.raw.getGameState(); }
   getCurrentPlayerType(): PlayerType { return this.raw.getCurrentPlayerType(); }
+  /** Aktueller Spielmodus der Engine ("MOVING" / "PLACING" …) — read-only, für den Pfeil-Phasen-Hinweis. */
+  getGameMode(): string { return this.raw.models.gameMode; }
   serialize(): string { return this.raw.stringifyModels(); }
 
   /** Aktiviert das Lernen auf allen künstlichen Spielern (SP3c). */
